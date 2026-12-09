@@ -1,0 +1,77 @@
+{
+  "manifest_version": 3,
+  "name": "CopyMyFlow - Advanced Copy & Smart Input Automation",
+  "version": "1.0.0",
+  "description": "Enhanced copy for restricted webpages and realistic character-by-character smart typing paste.",
+  "permissions": [
+    "storage",
+    "clipboardRead",
+    "clipboardWrite",
+    "activeTab",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "https://openrouter.ai/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "CopyMyFlow - Advanced Copy & Smart Input Automation",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "options.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "commands": {
+    "enhanced-copy": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+C"
+      },
+      "description": "Copy selected text using CopyMyFlow - Advanced Copy & Smart Input Automation"
+    },
+    "stop-typing": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Stop active Smart Typing (preserve position)"
+    },
+    "resume-typing": {
+      "suggested_key": {
+        "default": "Alt+Shift+R"
+      },
+      "description": "Resume stopped Smart Typing"
+    },
+    "cancel-typing": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+X"
+      },
+      "description": "Cancel active Smart Typing"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "settings.js",
+        "clipboard-manager.js",
+        "copy-engine.js",
+        "typing-engine.js",
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ]
+}

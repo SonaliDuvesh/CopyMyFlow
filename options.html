@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CopyMyFlow - Advanced Copy & Smart Input Automation - Settings</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="options-body">
+  <div class="options-container">
+    <header class="options-header">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="CopyMyFlow - Advanced Copy & Smart Input Automation logo">
+        <h1>CopyMyFlow - Advanced Copy &amp; Smart Input Automation</h1>
+      </div>
+      <label class="switch" title="Master Extension Switch">
+        <input type="checkbox" id="opt-enabled" aria-label="Enable CopyMyFlow - Advanced Copy & Smart Input Automation">
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <section class="options-section">
+      <h2>Core Features</h2>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <span>Enhanced Copy</span>
+          <small>Allow copying selectable text even when sites block Ctrl+C, copy events, or context menus.</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="opt-enhanced-copy" aria-label="Enhanced Copy">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <span>Smart Typing Paste</span>
+          <small>Type clipboard text character by character on Ctrl+V in supported input fields.</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="opt-smart-typing" aria-label="Smart Typing Paste">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="options-section">
+      <h2>Typing Mode &amp; Speed</h2>
+      <div class="field-group">
+        <label for="opt-typing-mode">Default Typing Mode</label>
+        <select id="opt-typing-mode" class="select">
+          <option value="sequential">Sequential Mode (Consistent delay)</option>
+          <option value="random">Random Speed Mode (Variable bursts &amp; pauses)</option>
+          <option value="custom">Custom Mode (User-configured delays &amp; pauses)</option>
+        </select>
+      </div>
+
+      <div class="grid-2">
+        <div class="field-group">
+          <label for="opt-min-delay">Minimum Typing Delay (ms)</label>
+          <input type="number" id="opt-min-delay" class="input" min="0" max="5000" step="5">
+        </div>
+        <div class="field-group">
+          <label for="opt-max-delay">Maximum Typing Delay (ms)</label>
+          <input type="number" id="opt-max-delay" class="input" min="0" max="5000" step="5">
+        </div>
+        <div class="field-group">
+          <label for="opt-word-pause">Word Pause Duration (ms)</label>
+          <input type="number" id="opt-word-pause" class="input" min="0" max="10000" step="10">
+        </div>
+        <div class="field-group">
+          <label for="opt-sentence-pause">Sentence Pause Duration (ms)</label>
+          <input type="number" id="opt-sentence-pause" class="input" min="0" max="15000" step="10">
+        </div>
+        <div class="field-group">
+          <label for="opt-paragraph-pause">Paragraph Pause Duration (ms)</label>
+          <input type="number" id="opt-paragraph-pause" class="input" min="0" max="20000" step="10">
+        </div>
+      </div>
+    </section>
+
+    <section class="options-section">
+      <h2>Behavior &amp; Feedback</h2>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <span>Preserve Existing Destination Text</span>
+          <small>Insert at cursor position instead of clearing the target field before typing.</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="opt-preserve-text" aria-label="Preserve Existing Destination Text">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <span>Enable Typing Indicators</span>
+          <small>Show a compact status pill with Stop/Resume/Cancel controls while typing.</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="opt-show-indicators" aria-label="Enable Typing Indicators">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <span>Show Status</span>
+          <small>Display the compact live status panel inside the extension popup (OFF by default).</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="opt-show-status" aria-label="Show Status">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="options-section">
+      <h2>Keyboard Shortcuts</h2>
+      <div class="shortcut-row">
+        <span>Enhanced Copy</span>
+        <button type="button" class="shortcut-btn" data-shortcut="enhancedCopy"></button>
+      </div>
+      <div class="shortcut-row">
+        <span>Smart Typing Start / Restart</span>
+        <button type="button" class="shortcut-btn" data-shortcut="smartPaste"></button>
+      </div>
+      <div class="shortcut-row">
+        <span>Stop Typing</span>
+        <button type="button" class="shortcut-btn" data-shortcut="stopTyping"></button>
+      </div>
+      <div class="shortcut-row">
+        <span>Resume Typing</span>
+        <button type="button" class="shortcut-btn" data-shortcut="resumeTyping"></button>
+      </div>
+      <div class="shortcut-row">
+        <span>Cancel Typing</span>
+        <button type="button" class="shortcut-btn" data-shortcut="cancelTyping"></button>
+      </div>
+      <p class="hint">
+        Click any shortcut button and press your desired key combination. You can also customize global Chrome extension
+        commands at
+        <button type="button" id="open-chrome-shortcuts" class="btn"
+          style="padding:2px 8px;font-size:11px;">chrome://extensions/shortcuts</button>.
+      </p>
+    </section>
+
+    <footer class="options-footer">
+      <span id="status-msg" class="status-msg" role="status" aria-live="polite"></span>
+      <div class="btn-row">
+        <button type="button" id="btn-reset" class="btn">Reset Defaults</button>
+        <button type="button" id="btn-save" class="btn btn-primary">Save Settings</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="settings.js"></script>
+  <script src="options.js"></script>
+</body>
+
+</html>

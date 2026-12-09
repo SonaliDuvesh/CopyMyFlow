@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CopyMyFlow - Advanced Copy & Smart Input Automation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="popup-body">
+  <header class="popup-header">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="CopyMyFlow - Advanced Copy & Smart Input Automation logo">
+      <span class="brand-title">CopyMyFlow - Advanced Copy &amp; Smart Input Automation</span>
+    </div>
+    <div class="header-actions">
+      <label class="switch" title="Enable or disable CopyMyFlow - Advanced Copy & Smart Input Automation">
+        <input type="checkbox" id="toggle-enabled"
+          aria-label="Enable CopyMyFlow - Advanced Copy & Smart Input Automation">
+        <span class="slider"></span>
+      </label>
+      <button type="button" id="open-options" class="icon-btn" title="Open Settings" aria-label="Open Settings">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
+          </path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="popup-controls">
+    <div class="toggle-row">
+      <div class="toggle-label">
+        <span>Enhanced Copy</span>
+        <small>Copy restricted text &amp; menus</small>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="toggle-copy" aria-label="Enhanced Copy">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-label">
+        <span>Smart Typing Paste</span>
+        <small>Type clipboard on Ctrl+V</small>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="toggle-typing" aria-label="Smart Typing Paste">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <section class="section">
+      <div class="field-group">
+        <label for="typing-mode">Typing Mode</label>
+        <select id="typing-mode" class="select">
+          <option value="sequential">Sequential (Consistent)</option>
+          <option value="random">Random Speed (Natural)</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+
+      <div class="speed-row">
+        <div class="field-group">
+          <label for="min-delay">Min Delay (ms)</label>
+          <input type="number" id="min-delay" class="input" min="0" max="5000" step="5">
+        </div>
+        <div class="field-group">
+          <label for="max-delay">Max Delay (ms)</label>
+          <input type="number" id="max-delay" class="input" min="0" max="5000" step="5">
+        </div>
+      </div>
+    </section>
+
+    <section id="typing-controls" class="typing-controls" aria-live="polite">
+      <div id="typing-status" class="typing-status">Running...</div>
+      <div class="btn-row">
+        <button type="button" id="btn-stop-resume" class="btn btn-sm">Stop</button>
+        <button type="button" id="btn-cancel" class="btn btn-danger btn-sm">Cancel</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <span>AI Answer Assistant</span>
+          <small>Generate OpenRouter answers on Ctrl+C</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-ai" aria-label="Enable AI Answer Assistant">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="field-group">
+        <label for="ai-api-key">OpenRouter API Key</label>
+        <div class="input-row">
+          <input type="password" id="ai-api-key" class="input" placeholder="sk-or-v1-..." autocomplete="off">
+          <button type="button" id="btn-toggle-key" class="btn" aria-label="Show or hide API key">Show</button>
+          <button type="button" id="btn-save-ai" class="btn btn-primary">Save</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="ai-model">Model</label>
+        <div class="input-row">
+          <input type="text" id="ai-model" class="input" list="ai-models-list" placeholder="openai/gpt-4o-mini">
+          <datalist id="ai-models-list">
+            <option value="openai/gpt-4o-mini"></option>
+            <option value="anthropic/claude-3.5-sonnet"></option>
+            <option value="google/gemini-2.0-flash-001"></option>
+            <option value="meta-llama/llama-3.3-70b-instruct"></option>
+            <option value="deepseek/deepseek-chat"></option>
+          </datalist>
+          <button type="button" id="btn-test-ai" class="btn">Test</button>
+        </div>
+      </div>
+
+      <div class="ai-status" role="status" aria-live="polite">
+        <span id="ai-status-dot" class="status-dot"></span>
+        <span id="ai-status-text">Not configured</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <span>Show Status</span>
+          <small>Display compact live status panel</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-show-status" aria-label="Show Status">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div id="status-panel" class="status-panel" aria-live="polite">
+        <div class="status-grid">
+          <span class="status-key">Copy</span>
+          <span id="st-copy" class="status-val">Idle</span>
+          <span class="status-key">Characters</span>
+          <span id="st-chars" class="status-val">0</span>
+          <span class="status-key">AI Assistant</span>
+          <span id="st-ai-enabled" class="status-val">Disabled</span>
+          <span class="status-key">AI Generation</span>
+          <span id="st-ai-gen" class="status-val">Idle</span>
+          <span class="status-key">Typing</span>
+          <span id="st-typing" class="status-val">Idle</span>
+          <span class="status-key">Progress</span>
+          <span id="st-progress" class="status-val">0 / 0</span>
+          <span class="status-key">Timer</span>
+          <span id="st-timer" class="status-val">0.0s</span>
+          <span class="status-key">Clipboard</span>
+          <span id="st-clipboard" class="status-val">None</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="settings.js"></script>
+  <script src="ai-assistant.js"></script>
+  <script src="popup.js"></script>
+</body>
+
+</html>

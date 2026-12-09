@@ -1,0 +1,32 @@
+# Credentials & local secrets
+.env
+.env.*
+*.key
+*.pem
+secrets.*
+config.local.*
+credentials*.json
+
+# Logs & temporary files
+*.log
+npm-debug.log*
+tmp/
+temp/
+*.tmp
+*.bak
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Dependencies & build/package outputs
+node_modules/
+dist/
+build/
+*.zip
+*.crx
+
