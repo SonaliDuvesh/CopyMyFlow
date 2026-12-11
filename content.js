@@ -215,17 +215,37 @@
   }
 
   let lastContextTarget = null;
+  let lastPointer = { x: 0, y: 0 };
+
+  function findTextElementAtPoint(x, y) {
+    if (typeof document.elementsFromPoint !== 'function') return null;
+    const stack = document.elementsFromPoint(x, y);
+    for (const el of stack) {
+      if (!el || el.nodeType !== 1) continue;
+      if (el.id === 'copyflow-indicator-host') continue;
+      const tag = el.tagName ? el.tagName.toUpperCase() : '';
+      if (tag === 'HTML' || tag === 'BODY') continue;
+      const txt = (el.innerText || el.textContent || '').trim();
+      if (txt.length > 0) return el;
+    }
+    return null;
+  }
 
   async function handleEnhancedCopy(allowElementFallback) {
     let res = await CopyFlowCopyEngine.performCopy(document, CopyFlowClipboard);
-    if (!res.ok && res.reason === 'no-selection' && allowElementFallback && lastContextTarget && lastContextTarget.isConnected) {
-      const fallbackText = CopyFlowCopyEngine.normalizeExtractedText(
-        (lastContextTarget.innerText || lastContextTarget.textContent || '').trim()
-      );
-      if (fallbackText) {
-        const writeRes = await CopyFlowClipboard.writeText(fallbackText, document);
-        if (writeRes.ok) {
-          res = { ok: true, text: fallbackText, length: fallbackText.length, method: writeRes.method };
+    if (!res.ok && res.reason === 'no-selection' && allowElementFallback) {
+      const candidate = (lastContextTarget && lastContextTarget.isConnected)
+        ? lastContextTarget
+        : findTextElementAtPoint(lastPointer.x, lastPointer.y);
+      if (candidate) {
+        const fallbackText = CopyFlowCopyEngine.normalizeExtractedText(
+          (candidate.innerText || candidate.textContent || '').trim()
+        );
+        if (fallbackText) {
+          const writeRes = await CopyFlowClipboard.writeText(fallbackText, document);
+          if (writeRes.ok) {
+            res = { ok: true, text: fallbackText, length: fallbackText.length, method: writeRes.method };
+          }
         }
       }
     }
@@ -374,17 +394,25 @@
     }
   }, true);
 
+  window.addEventListener('mousemove', (e) => {
+    lastPointer.x = e.clientX;
+    lastPointer.y = e.clientY;
+  }, { capture: true, passive: true });
+
   window.addEventListener('selectstart', (e) => {
     if (!settings.enabled || !settings.enhancedCopyEnabled) return;
     e.stopImmediatePropagation();
   }, true);
 
   window.addEventListener('contextmenu', (e) => {
-    lastContextTarget = e.target && e.target.nodeType === 1 ? e.target : null;
+    lastPointer.x = e.clientX;
+    lastPointer.y = e.clientY;
+    const direct = e.target && e.target.nodeType === 1 ? e.target : null;
+    const directText = direct ? (direct.innerText || direct.textContent || '').trim() : '';
+    lastContextTarget = directText ? direct : findTextElementAtPoint(e.clientX, e.clientY);
     if (!settings.enabled || !settings.enhancedCopyEnabled) return;
     const selected = CopyFlowCopyEngine.getSelectedText(document);
-    const hasElementText = Boolean(lastContextTarget && (lastContextTarget.innerText || lastContextTarget.textContent || '').trim());
-    if (selected || hasElementText) {
+    if (selected || lastContextTarget) {
       e.stopImmediatePropagation();
     }
   }, true);
