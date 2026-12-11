@@ -86,7 +86,17 @@
     const sel = (targetDoc.getSelection && targetDoc.getSelection()) || (win && win.getSelection && win.getSelection());
     if (!sel || sel.rangeCount === 0) return '';
 
-    return normalizeExtractedText(sel.toString());
+    let text = sel.toString();
+    if (!text && !sel.isCollapsed && typeof sel.getRangeAt === 'function') {
+      try {
+        const frag = sel.getRangeAt(0).cloneContents();
+        text = frag ? (frag.textContent || '') : '';
+      } catch (_e) {
+        text = '';
+      }
+    }
+
+    return normalizeExtractedText(text);
   }
 
   async function performCopy(doc, clipboardManager) {

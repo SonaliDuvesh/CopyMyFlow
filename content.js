@@ -8,8 +8,32 @@
   let settings = CopyFlowSettings.normalizeSettings(CopyFlowSettings.DEFAULT_SETTINGS);
   const typingController = CopyFlowTypingEngine.createTypingController();
 
+  const SELECT_STYLE_ID = 'copymyflow-unblock-select';
+
+  function syncSelectUnblockStyle() {
+    const shouldUnblock = Boolean(settings.enabled && settings.enhancedCopyEnabled);
+    const existing = document.getElementById(SELECT_STYLE_ID);
+    if (!shouldUnblock) {
+      if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+      return;
+    }
+    if (existing) return;
+    const parent = document.head || document.documentElement;
+    if (!parent) return;
+    const style = document.createElement('style');
+    style.id = SELECT_STYLE_ID;
+    style.textContent = '*, *::before, *::after { -webkit-user-select: text !important; user-select: text !important; }';
+    parent.appendChild(style);
+  }
+
+  syncSelectUnblockStyle();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncSelectUnblockStyle, { once: true });
+  }
+
   CopyFlowSettings.loadSettings().then((loaded) => {
     settings = loaded;
+    syncSelectUnblockStyle();
   }).catch(() => {});
 
   if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {
@@ -17,6 +41,7 @@
       if (areaName === 'sync' || areaName === 'local') {
         if (changes[CopyFlowSettings.STORAGE_KEY]) {
           settings = CopyFlowSettings.normalizeSettings(changes[CopyFlowSettings.STORAGE_KEY].newValue);
+          syncSelectUnblockStyle();
         }
       }
     });
@@ -189,13 +214,28 @@
     });
   }
 
-  async function handleEnhancedCopy() {
-    const res = await CopyFlowCopyEngine.performCopy(document, CopyFlowClipboard);
+  let lastContextTarget = null;
+
+  async function handleEnhancedCopy(allowElementFallback) {
+    let res = await CopyFlowCopyEngine.performCopy(document, CopyFlowClipboard);
+    if (!res.ok && res.reason === 'no-selection' && allowElementFallback && lastContextTarget && lastContextTarget.isConnected) {
+      const fallbackText = CopyFlowCopyEngine.normalizeExtractedText(
+        (lastContextTarget.innerText || lastContextTarget.textContent || '').trim()
+      );
+      if (fallbackText) {
+        const writeRes = await CopyFlowClipboard.writeText(fallbackText, document);
+        if (writeRes.ok) {
+          res = { ok: true, text: fallbackText, length: fallbackText.length, method: writeRes.method };
+        }
+      }
+    }
     if (res.ok) {
       showToast(`Copied ${res.length} chars`, 'success', 1400);
       notifyCopiedForAi(res.text);
     } else if (res.reason === 'clipboard-error') {
       showToast(res.error || 'Copy failed', 'error', 2500);
+    } else if (res.reason === 'no-selection' && allowElementFallback) {
+      showToast('No text found to copy', 'error', 1800);
     }
     return res;
   }
@@ -334,11 +374,18 @@
     }
   }, true);
 
+  window.addEventListener('selectstart', (e) => {
+    if (!settings.enabled || !settings.enhancedCopyEnabled) return;
+    e.stopImmediatePropagation();
+  }, true);
+
   window.addEventListener('contextmenu', (e) => {
+    lastContextTarget = e.target && e.target.nodeType === 1 ? e.target : null;
     if (!settings.enabled || !settings.enhancedCopyEnabled) return;
     const selected = CopyFlowCopyEngine.getSelectedText(document);
-    if (selected) {
-      e.stopPropagation();
+    const hasElementText = Boolean(lastContextTarget && (lastContextTarget.innerText || lastContextTarget.textContent || '').trim());
+    if (selected || hasElementText) {
+      e.stopImmediatePropagation();
     }
   }, true);
 
@@ -351,7 +398,7 @@
     const insideEditable = Boolean(CopyFlowCopyEngine.isEditableOrInsideEditable(active));
 
     if (settings.enhancedCopyEnabled && !insideEditable) {
-      e.stopPropagation();
+      e.stopImmediatePropagation();
       if (e.clipboardData) {
         e.clipboardData.setData('text/plain', selected);
         e.preventDefault();
@@ -371,7 +418,7 @@
           sendResponse({ ok: false, reason: 'disabled' });
           return false;
         }
-        handleEnhancedCopy().then(sendResponse);
+        handleEnhancedCopy(true).then(sendResponse);
         return true;
       }
 
