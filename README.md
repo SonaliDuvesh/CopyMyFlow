@@ -35,6 +35,7 @@ Modern web applications frequently restrict native clipboard interactions or req
 - **Capture-Phase Interception:** Listens on `window` at `document_start` in capture phase so page-level `keydown`, `copy`, and `contextmenu` blockers do not prevent copying selectable text.
 - **Formatting Preservation:** Normalizes line endings and preserves paragraph/line breaks across standard DOM selections, Shadow DOM roots, and form controls.
 - **Extension-Level Fallback:** Provides both a context menu action (**CopyMyFlow - Advanced Copy & Smart Input Automation: Enhanced Copy**) and a global Chrome Command (`Ctrl+Shift+C`).
+- **Selection Highlight Toggle:** ON by default to show the standard blue selection highlight; toggle it OFF in the popup or Options page to hide the visual highlight while still copying selected text normally.
 - **Non-Intrusive:** Leaves native browser shortcuts and editable field `Ctrl+C` behavior untouched unless a custom shortcut is configured.
 
 ### Smart Typing Engine
@@ -150,9 +151,9 @@ stateDiagram-v2
 | `Ctrl + V` (`Cmd + V` on Mac) | **Start / Restart Typing** | Starts typing from character `0`; if already running or stopped, restarts cleanly without duplicating partial text. |
 | `Alt + Shift + S` | **Stop Typing** | Immediately stops typing while preserving entered text and exact character position. |
 | `Alt + Shift + R` | **Resume Typing** | Resumes typing from the exact stopped character using current speed/mode settings. |
+| `Alt + Shift + A` | **Toggle AI Assistant** | Enables or disables the OpenRouter AI Answer Assistant on the fly. |
 | `Esc` | **Cancel Typing** | Cancels the active or stopped typing session immediately. |
-| `Ctrl + Shift + C` | **Global Enhanced Copy** | Chrome Command triggering Enhanced Copy on the active tab. |
-| `Ctrl + Shift + X` | **Global Cancel Typing** | Chrome Command cancelling active typing on the active tab. |
+| `Ctrl + Shift + C` | **Global Enhanced Copy** | Chrome Command triggering Enhanced Copy on the active tab (including overlay-blocked elements). |
 
 ### Customizing Shortcuts
 - **In-page shortcuts:** Open the popup → click the **Settings** (gear) icon → click any shortcut button under **Keyboard Shortcuts**, press your desired key combination, and click **Save Settings**.

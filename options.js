@@ -16,6 +16,7 @@
     preserveText: document.getElementById('opt-preserve-text'),
     showIndicators: document.getElementById('opt-show-indicators'),
     showStatus: document.getElementById('opt-show-status'),
+    selectionHighlight: document.getElementById('opt-selection-highlight'),
     saveBtn: document.getElementById('btn-save'),
     resetBtn: document.getElementById('btn-reset'),
     statusMsg: document.getElementById('status-msg'),
@@ -64,6 +65,7 @@
     els.preserveText.checked = s.preserveExistingText;
     els.showIndicators.checked = s.showIndicators;
     els.showStatus.checked = Boolean(s.showStatus);
+    els.selectionHighlight.checked = s.showSelectionHighlight !== false;
     currentShortcuts = JSON.parse(JSON.stringify(s.shortcuts));
     renderShortcuts();
   }
@@ -89,6 +91,7 @@
       preserveExistingText: els.preserveText.checked,
       showIndicators: els.showIndicators.checked,
       showStatus: els.showStatus.checked,
+      showSelectionHighlight: els.selectionHighlight.checked,
       shortcuts: currentShortcuts
     });
     renderSettings(saved);

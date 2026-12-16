@@ -15,6 +15,7 @@
       <span class="brand-title">CopyMyFlow - Advanced Copy &amp; Smart Input Automation</span>
     </div>
     <div class="header-actions">
+      <button type="button" class="icon-btn" title="Shortcuts:&#10;Ctrl+C: Enhanced Copy&#10;Ctrl+V: Start / Restart Typing&#10;Alt+Shift+S: Stop Typing&#10;Alt+Shift+R: Resume Typing&#10;Alt+Shift+A: Toggle AI Assistant&#10;Esc: Cancel Typing&#10;Ctrl+Shift+C: Global Copy" aria-label="View Keyboard Shortcuts">?</button>
       <label class="switch" title="Enable or disable CopyMyFlow - Advanced Copy & Smart Input Automation">
         <input type="checkbox" id="toggle-enabled"
           aria-label="Enable CopyMyFlow - Advanced Copy & Smart Input Automation">
@@ -33,7 +34,7 @@
   </header>
 
   <main id="popup-controls">
-    <div class="toggle-row">
+    <div class="toggle-row" title="Shortcut: Ctrl+C (or Ctrl+Shift+C)">
       <div class="toggle-label">
         <span>Enhanced Copy</span>
         <small>Copy restricted text &amp; menus</small>
@@ -44,13 +45,24 @@
       </label>
     </div>
 
-    <div class="toggle-row">
+    <div class="toggle-row" title="Ctrl+V: Start/Restart | Alt+Shift+S: Stop | Alt+Shift+R: Resume | Esc: Cancel">
       <div class="toggle-label">
         <span>Smart Typing Paste</span>
         <small>Type clipboard on Ctrl+V</small>
       </div>
       <label class="switch">
         <input type="checkbox" id="toggle-typing" aria-label="Smart Typing Paste">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-label">
+        <span>Selection Highlight</span>
+        <small>Show blue highlight when copying</small>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="toggle-selection-highlight" aria-label="Selection Highlight">
         <span class="slider"></span>
       </label>
     </div>
@@ -86,7 +98,7 @@
     </section>
 
     <section class="section">
-      <div class="toggle-row">
+      <div class="toggle-row" title="Shortcut: Alt+Shift+A">
         <div class="toggle-label">
           <span>AI Answer Assistant</span>
           <small>Generate OpenRouter answers on Ctrl+C</small>

@@ -16,11 +16,13 @@
     preserveExistingText: true,
     showIndicators: true,
     showStatus: false,
+    showSelectionHighlight: true,
     shortcuts: {
       enhancedCopy: { key: 'c', ctrlOrCmd: true, shift: false, alt: false },
       smartPaste: { key: 'v', ctrlOrCmd: true, shift: false, alt: false },
       stopTyping: { key: 's', ctrlOrCmd: false, shift: true, alt: true },
       resumeTyping: { key: 'r', ctrlOrCmd: false, shift: true, alt: true },
+      toggleAi: { key: 'a', ctrlOrCmd: false, shift: true, alt: true },
       pauseResume: { key: 'p', ctrlOrCmd: true, shift: true, alt: false },
       cancelTyping: { key: 'Escape', ctrlOrCmd: false, shift: false, alt: false }
     }
@@ -70,11 +72,13 @@
       preserveExistingText: src.preserveExistingText !== undefined ? Boolean(src.preserveExistingText) : DEFAULT_SETTINGS.preserveExistingText,
       showIndicators: src.showIndicators !== undefined ? Boolean(src.showIndicators) : DEFAULT_SETTINGS.showIndicators,
       showStatus: src.showStatus !== undefined ? Boolean(src.showStatus) : DEFAULT_SETTINGS.showStatus,
+      showSelectionHighlight: src.showSelectionHighlight !== undefined ? Boolean(src.showSelectionHighlight) : DEFAULT_SETTINGS.showSelectionHighlight,
       shortcuts: {
         enhancedCopy: sanitizeShortcut(rawShortcuts.enhancedCopy, DEFAULT_SETTINGS.shortcuts.enhancedCopy),
         smartPaste: sanitizeShortcut(rawShortcuts.smartPaste, DEFAULT_SETTINGS.shortcuts.smartPaste),
         stopTyping: sanitizeShortcut(rawShortcuts.stopTyping, DEFAULT_SETTINGS.shortcuts.stopTyping),
         resumeTyping: sanitizeShortcut(rawShortcuts.resumeTyping, DEFAULT_SETTINGS.shortcuts.resumeTyping),
+        toggleAi: sanitizeShortcut(rawShortcuts.toggleAi, DEFAULT_SETTINGS.shortcuts.toggleAi),
         pauseResume: sanitizeShortcut(rawShortcuts.pauseResume, DEFAULT_SETTINGS.shortcuts.pauseResume),
         cancelTyping: sanitizeShortcut(rawShortcuts.cancelTyping, DEFAULT_SETTINGS.shortcuts.cancelTyping)
       }

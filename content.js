@@ -9,21 +9,36 @@
   const typingController = CopyFlowTypingEngine.createTypingController();
 
   const SELECT_STYLE_ID = 'copymyflow-unblock-select';
+  const HIDE_HIGHLIGHT_STYLE_ID = 'copymyflow-hide-selection';
 
   function syncSelectUnblockStyle() {
     const shouldUnblock = Boolean(settings.enabled && settings.enhancedCopyEnabled);
     const existing = document.getElementById(SELECT_STYLE_ID);
     if (!shouldUnblock) {
       if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
-      return;
+    } else if (!existing) {
+      const parent = document.head || document.documentElement;
+      if (parent) {
+        const style = document.createElement('style');
+        style.id = SELECT_STYLE_ID;
+        style.textContent = '*, *::before, *::after { -webkit-user-select: text !important; user-select: text !important; }';
+        parent.appendChild(style);
+      }
     }
-    if (existing) return;
-    const parent = document.head || document.documentElement;
-    if (!parent) return;
-    const style = document.createElement('style');
-    style.id = SELECT_STYLE_ID;
-    style.textContent = '*, *::before, *::after { -webkit-user-select: text !important; user-select: text !important; }';
-    parent.appendChild(style);
+
+    const shouldHideHighlight = Boolean(settings.enabled && settings.showSelectionHighlight === false);
+    const existingHide = document.getElementById(HIDE_HIGHLIGHT_STYLE_ID);
+    if (!shouldHideHighlight) {
+      if (existingHide && existingHide.parentNode) existingHide.parentNode.removeChild(existingHide);
+    } else if (!existingHide) {
+      const parent = document.head || document.documentElement;
+      if (parent) {
+        const style = document.createElement('style');
+        style.id = HIDE_HIGHLIGHT_STYLE_ID;
+        style.textContent = '::selection, *::selection { background: transparent !important; color: inherit !important; }';
+        parent.appendChild(style);
+      }
+    }
   }
 
   syncSelectUnblockStyle();
@@ -321,6 +336,20 @@
     if (!settings.enabled) return;
 
     if (
+      settings.shortcuts.toggleAi &&
+      CopyFlowSettings.matchesShortcut(e, settings.shortcuts.toggleAi, isMac)
+    ) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      safeSendMessage({ type: 'COPYFLOW_TOGGLE_AI' }).then((res) => {
+        if (res && res.ok) {
+          showToast(res.aiEnabled ? 'AI Assistant ON' : 'AI Assistant OFF', res.aiEnabled ? 'success' : '', 1600);
+        }
+      });
+      return;
+    }
+
+    if (
       typingController.isActive() &&
       CopyFlowSettings.matchesShortcut(e, settings.shortcuts.stopTyping, isMac)
     ) {
@@ -488,6 +517,8 @@
           showToast('Generating Answer...', '', 0);
         } else if (st.state === 'ready') {
           showToast('Answer Ready', 'success', 2000);
+        } else if (st.state === 'connected' || (st.state === 'idle' && st.message)) {
+          showToast(st.message, st.state === 'connected' ? 'success' : '', 1600);
         } else if (st.state === 'error') {
           showToast(`API error: ${st.message || 'Request failed'}`, 'error', 3500);
         }

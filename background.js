@@ -117,6 +117,13 @@ chrome.commands.onCommand.addListener(async (command) => {
     await sendToTab(tab.id, { type: 'COPYFLOW_STOP_TYPING' }, frameId);
   } else if (command === 'resume-typing') {
     await sendToTab(tab.id, { type: 'COPYFLOW_RESUME_TYPING' }, frameId);
+  } else if (command === 'toggle-ai') {
+    const cur = await CopyFlowAI.loadAiSettings();
+    const next = await CopyFlowAI.saveAiSettings({ aiEnabled: !cur.aiEnabled });
+    broadcastAiStatus({
+      state: next.aiEnabled ? 'connected' : 'idle',
+      message: next.aiEnabled ? 'AI Assistant ON' : 'AI Assistant OFF'
+    }, tab.id, frameId);
   } else if (command === 'cancel-typing') {
     await sendToTab(tab.id, { type: 'COPYFLOW_CANCEL_TYPING' }, frameId);
   }
@@ -296,6 +303,21 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type === 'COPYFLOW_GET_PASTE_PAYLOAD') {
     handleGetPastePayload().then(sendResponse);
+    return true;
+  }
+
+  if (message.type === 'COPYFLOW_TOGGLE_AI') {
+    const tabId = sender && sender.tab ? sender.tab.id : undefined;
+    const frameId = sender ? sender.frameId : undefined;
+    (async () => {
+      const cur = await CopyFlowAI.loadAiSettings();
+      const next = await CopyFlowAI.saveAiSettings({ aiEnabled: !cur.aiEnabled });
+      broadcastAiStatus({
+        state: next.aiEnabled ? 'connected' : 'idle',
+        message: next.aiEnabled ? 'AI Assistant ON' : 'AI Assistant OFF'
+      }, tabId, frameId);
+      sendResponse({ ok: true, aiEnabled: next.aiEnabled });
+    })();
     return true;
   }
 

@@ -6,6 +6,7 @@
     enabled: document.getElementById('toggle-enabled'),
     enhancedCopy: document.getElementById('toggle-copy'),
     smartTyping: document.getElementById('toggle-typing'),
+    selectionHighlight: document.getElementById('toggle-selection-highlight'),
     typingMode: document.getElementById('typing-mode'),
     minDelay: document.getElementById('min-delay'),
     maxDelay: document.getElementById('max-delay'),
@@ -45,6 +46,7 @@
     els.enabled.checked = s.enabled;
     els.enhancedCopy.checked = s.enhancedCopyEnabled;
     els.smartTyping.checked = s.smartTypingEnabled;
+    els.selectionHighlight.checked = s.showSelectionHighlight !== false;
     els.typingMode.value = s.typingMode;
     els.minDelay.value = s.minDelay;
     els.maxDelay.value = s.maxDelay;
@@ -134,10 +136,12 @@
     }
   }
 
-  async function saveFromInputs() {
-    const minVal = Math.max(0, Number(els.minDelay.value) || 0);
-    let maxVal = Math.max(0, Number(els.maxDelay.value) || 0);
-    if (maxVal < minVal) {
+  async function saveFromInputs(clampMaxToMin) {
+    const rawMin = Number(els.minDelay.value);
+    const rawMax = Number(els.maxDelay.value);
+    const minVal = Number.isFinite(rawMin) ? Math.max(0, Math.round(rawMin)) : 0;
+    let maxVal = Number.isFinite(rawMax) ? Math.max(0, Math.round(rawMax)) : minVal;
+    if (clampMaxToMin && maxVal < minVal) {
       maxVal = minVal;
       els.maxDelay.value = maxVal;
     }
@@ -146,12 +150,17 @@
       enabled: els.enabled.checked,
       enhancedCopyEnabled: els.enhancedCopy.checked,
       smartTypingEnabled: els.smartTyping.checked,
+      showSelectionHighlight: els.selectionHighlight.checked,
       typingMode: els.typingMode.value,
       minDelay: minVal,
-      maxDelay: maxVal,
+      maxDelay: Math.max(minVal, maxVal),
       showStatus: els.showStatus.checked
     });
-    renderSettings(updated);
+    if (clampMaxToMin) {
+      renderSettings(updated);
+    } else {
+      els.controls.classList.toggle('disabled-overlay', !updated.enabled);
+    }
     renderStatusPanel();
   }
 
@@ -206,13 +215,16 @@
 
     }
 
-    els.enabled.addEventListener('change', saveFromInputs);
-    els.enhancedCopy.addEventListener('change', saveFromInputs);
-    els.smartTyping.addEventListener('change', saveFromInputs);
-    els.typingMode.addEventListener('change', saveFromInputs);
-    els.minDelay.addEventListener('change', saveFromInputs);
-    els.maxDelay.addEventListener('change', saveFromInputs);
-    els.showStatus.addEventListener('change', saveFromInputs);
+    els.enabled.addEventListener('change', () => saveFromInputs(true));
+    els.enhancedCopy.addEventListener('change', () => saveFromInputs(true));
+    els.smartTyping.addEventListener('change', () => saveFromInputs(true));
+    els.selectionHighlight.addEventListener('change', () => saveFromInputs(true));
+    els.typingMode.addEventListener('change', () => saveFromInputs(true));
+    els.minDelay.addEventListener('input', () => saveFromInputs(false));
+    els.maxDelay.addEventListener('input', () => saveFromInputs(false));
+    els.minDelay.addEventListener('change', () => saveFromInputs(true));
+    els.maxDelay.addEventListener('change', () => saveFromInputs(true));
+    els.showStatus.addEventListener('change', () => saveFromInputs(true));
 
     els.openOptions.addEventListener('click', () => {
       if (chrome.runtime.openOptionsPage) {

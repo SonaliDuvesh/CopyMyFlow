@@ -48,6 +48,8 @@ test('Settings normalization clamps invalid delays and preserves valid modes', (
   assert.equal(fallback.typingMode, 'sequential');
   assert.equal(fallback.showStatus, false);
   assert.equal(Settings.normalizeSettings({ showStatus: true }).showStatus, true);
+  assert.equal(fallback.showSelectionHighlight, true);
+  assert.equal(Settings.normalizeSettings({ showSelectionHighlight: false }).showSelectionHighlight, false);
 });
 
 test('Shortcut matching handles Ctrl vs Cmd across platforms', () => {
@@ -87,6 +89,17 @@ test('TypingEngine computeCharDelay respects sequential, random, and custom mode
     delays.add(TypingEngine.computeCharDelay('x', 'y', 'z', randSettings, rhythm));
   }
   assert.ok(delays.size > 1, 'Random mode should produce variable delays');
+
+  const customSettings = Settings.normalizeSettings({
+    typingMode: 'custom',
+    minDelay: 50,
+    maxDelay: 150,
+    wordPause: 80,
+    sentencePause: 250,
+    paragraphPause: 500
+  });
+  const customWordDelay = TypingEngine.computeCharDelay(' ', 'a', 'b', customSettings);
+  assert.ok(customWordDelay >= 50 + 80 && customWordDelay <= 150 + 80, 'Custom mode should respect min/max delay + wordPause');
 });
 
 test('TypingController types progressively, supports pause/resume/cancel, and prevents overlap', async () => {

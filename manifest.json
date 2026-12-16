@@ -18,7 +18,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "CopyMyFlow - Advanced Copy & Smart Input Automation",
+    "default_title": "CopyMyFlow - Advanced Copy & Smart Input Automation\nCtrl+C: Copy | Ctrl+V: Start/Restart\nAlt+Shift+S: Stop | Alt+Shift+R: Resume\nAlt+Shift+A: Toggle AI | Esc: Cancel",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
@@ -50,11 +50,14 @@
       },
       "description": "Resume stopped Smart Typing"
     },
-    "cancel-typing": {
+    "toggle-ai": {
       "suggested_key": {
-        "default": "Ctrl+Shift+X"
+        "default": "Alt+Shift+A"
       },
-      "description": "Cancel active Smart Typing"
+      "description": "Toggle AI Answer Assistant ON/OFF"
+    },
+    "cancel-typing": {
+      "description": "Cancel active Smart Typing (in-page default: Esc)"
     }
   },
   "content_scripts": [
